@@ -512,6 +512,17 @@ article.content-login button {
     cursor: default;
 }
 
+#desktop .window.window-open {
+  transform-origin: center bottom;
+  animation: open 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+#desktop .window.window-close {
+  transform-origin: center bottom;
+  animation: close 0.18s cubic-bezier(0.4, 0, 1, 1) forwards;
+  pointer-events: none;
+}
+
 /* Taskbar Structure */
 #startbalk {
     position: fixed;   /* instead of relative */
