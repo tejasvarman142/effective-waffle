@@ -145,16 +145,6 @@
   </div>
 
 <script>
-    function updateStretch() {
-      const osContainer = document.getElementById("os-container");
-      const scaleX = window.innerWidth / 1024;
-      const scaleY = window.innerHeight / 768;
-      osContainer.style.transform = `scale(${scaleX}, ${scaleY})`;
-    }
-
-    window.addEventListener("resize", updateStretch);
-    updateStretch();
-
 // --- Core Setup ---
 window.onload = function() {
   // Double-click desktop icons to open windows
