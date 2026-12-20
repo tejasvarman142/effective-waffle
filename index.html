@@ -160,6 +160,31 @@ window.onload = function() {
     icon.addEventListener('dblclick', () => {
       openWindow(icon.id);
     });
+
+    function initRainyDay() {
+  const image = document.getElementById("rain-source");
+  const wallpaperContainer = document.getElementById("wallpaper");
+  if (!image || !wallpaperContainer || typeof RainyDay === "undefined") return;
+
+  const startRain = () => {
+    const engine = new RainyDay({
+      image: image,
+      parentElement: wallpaperContainer,
+      blur: 8,
+      opacity: 1,
+      fps: 24
+    });
+
+    engine.rain([ [1, 2, 8000] ]);
+    engine.rain([ [3, 3, 0.88], [5, 5, 0.9], [6, 2, 1] ], 100);
+  };
+
+  if (image.complete && image.naturalWidth > 0) {
+    startRain();
+  } else {
+    image.onload = startRain;
+  }
+}
   });
 
   // Start button toggle
