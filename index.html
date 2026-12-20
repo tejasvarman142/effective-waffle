@@ -238,12 +238,7 @@ function closeWindowAnimated(win, appId = null) {
   win.addEventListener("animationend", finishClose, { once: true });
   setTimeout(finishClose, 200); // Guaranteed cleanup after 200ms
 }
-
-  win.addEventListener("animationend", () => {
-    win.remove();
-  }, { once: true });
-}
-
+  
 // --- Window Management ---
 function openWindow(appId) {
   if (appId === "personalization") {
