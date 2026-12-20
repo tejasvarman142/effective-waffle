@@ -6,6 +6,7 @@
   <link rel="stylesheet" href="Site.css">
   <link href="https://googleapis.com" rel="stylesheet">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon.png"/>
+  <script src="rainydaybg.js"></script>
   <style>
     body {
       margin: 0;
@@ -71,15 +72,35 @@
       animation: close 0.18s cubic-bezier(0.4, 0, 1, 1) forwards;
       pointer-events: none;
     }
+
+    #wallpaper {
+  position: absolute !important;
+  inset: 0;
+  width: 1024px;
+  height: 768px;
+  overflow: hidden;
+  z-index: 0;
+}
+
+#wallpaper canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1024px !important;
+  height: 768px !important;
+  pointer-events: none;
+  z-index: 1;
+}
   </style>
 </head>
 <body>
   <!-- Fixed resolution container -->
   <div id="os-container">
     <!-- Wallpaper -->
-    <ul id="wallpaper">
-      <li class="justis-valley-switzerland"></li>
-    </ul>
+<ul id="wallpaper">
+  <li class="justis-valley-switzerland"></li>
+  <img id="rain-source" src="bg2.jpg" alt="" style="display: none;">
+</ul>
 
     <!-- Desktop -->
     <div id="desktop">
