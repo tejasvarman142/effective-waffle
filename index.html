@@ -228,6 +228,17 @@ function closeWindowAnimated(win, appId = null) {
     if (taskItem) taskItem.remove();
   }
 
+  let removed = false;
+  const finishClose = () => {
+    if (removed) return;
+    removed = true;
+    win.remove();
+  };
+
+  win.addEventListener("animationend", finishClose, { once: true });
+  setTimeout(finishClose, 200); // Guaranteed cleanup after 200ms
+}
+
   win.addEventListener("animationend", () => {
     win.remove();
   }, { once: true });
