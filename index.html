@@ -2,9 +2,9 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Windows Vista Simulator</title>
+  <title>Windows 7 Simulator</title>
   <link rel="stylesheet" href="Site.css">
-  <link href="https://fonts.googleapis.com/css?family=Segoe+UI" rel="stylesheet">
+  <link href="https://googleapis.com" rel="stylesheet">
   <link rel="icon" type="image/png" sizes="32x32" href="favicon.png"/>
   <style>
     body {
@@ -28,6 +28,49 @@
       border-radius: 3px;
       box-shadow: inset 0 1px rgba(255,255,255,0.2);
     }
+
+    /* Windows 7 Aero Open Animation */
+    @keyframes open {
+      0% {
+        opacity: 0;
+        transform: perspective(1000px) scale(0.9) rotateX(-5deg);
+      }
+      50% {
+        opacity: 0.8;
+        transform: perspective(1000px) scale(0.95) rotateX(-5deg);
+      }
+      100% {
+        opacity: 1;
+        transform: perspective(1000px) scale(1) rotateX(0deg);
+      }
+    }
+
+    /* Windows 7 Aero Close Animation */
+    @keyframes close {
+      0% {
+        opacity: 1;
+        transform: perspective(1000px) scale(1) rotateX(0deg);
+      }
+      50% {
+        opacity: 0.6;
+        transform: perspective(1000px) scale(0.95) rotateX(5deg);
+      }
+      100% {
+        opacity: 0;
+        transform: perspective(1000px) scale(0.9) rotateX(5deg);
+      }
+    }
+
+    .window.window-open {
+      transform-origin: center bottom;
+      animation: open 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .window.window-close {
+      transform-origin: center bottom;
+      animation: close 0.18s cubic-bezier(0.4, 0, 1, 1) forwards;
+      pointer-events: none;
+    }
   </style>
 </head>
 <body>
@@ -41,7 +84,7 @@
     <!-- Desktop -->
     <div id="desktop">
       <div class="icon" id="mycomputer">
-        <img src="https://tejasvarman142.neocities.org/favicon.png" alt="My Computer">
+        <img src="https://neocities.org" alt="My Computer">
         <span>My Computer</span>
       </div>
     </div>
@@ -91,7 +134,7 @@
 
 // --- Core Setup ---
 window.onload = function() {
-  // Double‑click desktop icons to open windows
+  // Double-click desktop icons to open windows
   document.querySelectorAll('.icon').forEach(icon => {
     icon.addEventListener('dblclick', () => {
       openWindow(icon.id);
@@ -116,8 +159,8 @@ window.onload = function() {
   // Hook Start menu items to open windows
   document.querySelectorAll('#startmenu .menu-items li').forEach(item => {
     item.addEventListener('click', () => {
-      openWindow(item.className); // use className as window ID
-      startMenu.style.display = "none"; // auto close menu
+      openWindow(item.className);
+      startMenu.style.display = "none";
     });
   });
 
@@ -173,6 +216,23 @@ function setActiveTask(appId) {
   if (item) item.classList.add("active");
 }
 
+// --- Helper: Animated Window Close ---
+function closeWindowAnimated(win, appId = null) {
+  if (win.classList.contains("window-close")) return;
+
+  win.classList.remove("window-open");
+  win.classList.add("window-close");
+
+  if (appId) {
+    const taskItem = document.getElementById(appId + "-task");
+    if (taskItem) taskItem.remove();
+  }
+
+  win.addEventListener("animationend", () => {
+    win.remove();
+  }, { once: true });
+}
+
 // --- Window Management ---
 function openWindow(appId) {
   if (appId === "personalization") {
@@ -206,9 +266,7 @@ function openWindow(appId) {
     makeDraggable(win);
 
     win.querySelector(".close").addEventListener("click", () => {
-      win.remove();
-      const taskItem = document.getElementById(appId + "-task");
-      if (taskItem) taskItem.remove();
+      closeWindowAnimated(win, appId);
     });
 
     win.querySelector(".maximize").addEventListener("click", () => {
@@ -220,8 +278,58 @@ function openWindow(appId) {
       const taskItem = document.getElementById(appId + "-task");
       if (taskItem) taskItem.classList.remove("active");
     });
+  } else if (win.classList.contains("window-hidden")) {
+    win.classList.remove("window-hidden");
   }
   addToTaskbar(appId, win);
+}
+
+// --- Personalization Placeholders ---
+function loadPersonalization() {
+  // Add saved wallpaper/theme loading here later
+}
+
+function openPersonalization() {
+  let win = document.getElementById("personalization-window");
+  if (!win) {
+    win = document.createElement("div");
+    win.className = "window window-open";
+    win.id = "personalization-window";
+
+    win.innerHTML = `
+      <div class="header">
+        <span>Personalization</span>
+        <div class="window-actions">
+          <div class="minimize"></div>
+          <div class="maximize"></div>
+          <div class="close"></div>
+        </div>
+      </div>
+      <div class="content-container">
+        <div class="content">
+          <p>Change your desktop background and window colors.</p>
+        </div>
+      </div>
+    `;
+
+    document.getElementById("desktop").appendChild(win);
+    makeDraggable(win);
+
+    win.querySelector(".close").addEventListener("click", () => {
+      closeWindowAnimated(win, "personalization");
+    });
+
+    win.querySelector(".maximize").addEventListener("click", () => {
+      win.classList.toggle("window-maximized");
+    });
+
+    win.querySelector(".minimize").addEventListener("click", () => {
+      win.classList.add("window-hidden");
+      const taskItem = document.getElementById("personalization-task");
+      if (taskItem) taskItem.classList.remove("active");
+    });
+  }
+  addToTaskbar("personalization", win);
 }
 
 // --- Draggable Windows ---
@@ -340,7 +448,7 @@ function enableTaskbarDrop(taskbarId) {
 // --- Error Window ---
 function showError(message) {
   const errorWin = document.createElement("div");
-  errorWin.className = "window error-window";
+  errorWin.className = "window error-window window-open";
   errorWin.innerHTML = `
     <div class="header">
       <span>Error</span>
@@ -348,7 +456,7 @@ function showError(message) {
     </div>
     <div class="content-container">
       <div class="content error-content">
-        <img src="https://www.rw-designer.com/icon-view/32624.png" class="error-icon">
+        <img src="https://rw-designer.com" class="error-icon">
         <div class="error-message">${message}</div>
       </div>
       <div class="error-buttons"><button class="ok-btn">OK</button></div>
@@ -357,16 +465,16 @@ function showError(message) {
   document.getElementById("desktop").appendChild(errorWin);
   makeDraggable(errorWin);
 
-  errorWin.querySelector(".close").onclick = () => errorWin.remove();
-  errorWin.querySelector(".ok-btn").onclick = () => errorWin.remove();
+  errorWin.querySelector(".close").onclick = () => closeWindowAnimated(errorWin);
+  errorWin.querySelector(".ok-btn").onclick = () => closeWindowAnimated(errorWin);
 }
 
 // --- Hook runtime errors ---
 window.addEventListener("error", (event) => {
   if (event.error) {
-    showError(event.error.toString()); // full message like "Uncaught ReferenceError: doSomething is not defined"
+    showError(event.error.toString());
   } else {
-    showError(event.message); // fallback
+    showError(event.message);
   }
 });
 
